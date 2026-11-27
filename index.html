@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TDS Ball Knowledge</title>
+<style>
+:root{--bg:#f4f5f9;--card:#fff;--text:#161922;--mut:#5d647a;--line:#dfe2ec;--acc:#e8870a;--ok:#1a9e55;--bad:#d93a4a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1117;--card:#1a1d27;--text:#eef0f6;--mut:#9aa1b5;--line:#2a2f3f;--acc:#ff9f1c;--ok:#3ddc84;--bad:#ff5c6c}}
+:root[data-theme="dark"]{--bg:#0f1117;--card:#1a1d27;--text:#eef0f6;--mut:#9aa1b5;--line:#2a2f3f;--acc:#ff9f1c;--ok:#3ddc84;--bad:#ff5c6c}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+.wrap{max-width:560px;margin:0 auto;padding:16px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+h1{font-size:20px;margin:0}
+.pts{background:var(--card);border:1px solid var(--line);padding:6px 12px;border-radius:999px;font-weight:700;color:var(--acc)}
+nav{display:flex;gap:8px;margin-bottom:14px}
+nav button{flex:1}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--text);padding:10px 14px;border-radius:10px}
+button.pri{background:var(--acc);color:#111;border-color:var(--acc);font-weight:700}
+button.on{border-color:var(--acc);color:var(--acc)}
+button:disabled{opacity:.45;cursor:not-allowed}
+input{font:inherit;width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);margin:8px 0}
+.mut{color:var(--mut);font-size:14px}
+.bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden;margin:10px 0}
+.bar i{display:block;height:100%;width:100%;background:var(--acc)}
+.q{font-size:19px;font-weight:600;margin:10px 0}
+.hint{color:var(--acc);font-family:ui-monospace,Menlo,monospace;letter-spacing:2px;min-height:22px;margin:4px 0 8px}
+.fb{font-weight:700;min-height:24px;margin:6px 0}
+.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+.item{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border:0}
+.hide{display:none}
+.row{display:flex;gap:8px}
+.row>*{flex:1}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
+.modal.hide{display:none}
+.receipt{background:var(--card);border:2px dashed var(--acc);border-radius:16px;padding:20px;width:100%;max-width:380px}
+.receipt h2{margin:4px 0 12px}
+.rl{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);text-align:right}
+.rl span{color:var(--mut);text-align:left}
+.rl b{word-break:break-all}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>TDS Ball Knowledge</h1><div class="pts" id="pts">0 pts</div></header>
+<nav><button id="tPlay" class="on">Play</button><button id="tShop">Shop</button></nav>
+
+<section id="play">
+  <div id="home" class="card">
+    <div class="q">Think you know TDS?</div>
+    <p class="mut">3 questions a day. You get 15 seconds each, and a hint shows up at 5 seconds left. Faster answers earn more points (25 to 50).</p>
+    <p><b id="quota"></b></p><p class="mut" id="reset"></p>
+    <button class="pri" id="start">Start</button>
+  </div>
+  <div id="game" class="card hide">
+    <div class="row mut"><span id="num"></span><span id="time" style="text-align:right"></span></div>
+    <div class="bar"><i id="fill"></i></div>
+    <div class="q" id="qtext"></div>
+    <div class="hint" id="hint"></div>
+    <input id="ans" autocomplete="off" autocapitalize="off" placeholder="Type your answer">
+    <div class="fb" id="fb"></div>
+    <button class="pri" id="submit">Submit</button>
+  </div>
+  <div id="end" class="card hide">
+    <div class="q" id="sum"></div>
+    <p class="mut" id="endreset"></p>
+    <div class="row"><button class="pri" id="toShop">Open shop</button></div>
+  </div>
+</section>
+
+<section id="shop" class="hide">
+  <div class="card">
+    <div class="mut">Your Discord username (so staff know who to give it to)</div>
+    <input id="user" placeholder="e.g. yourname">
+  </div>
+  <div class="card" id="items"></div>
+  <div class="card">
+    <div class="q" style="font-size:16px">Your purchases</div>
+    <p class="mut">After buying, copy the receipt and send it to a staff member in the server. They will hand out the reward.</p>
+    <div id="log"></div>
+  </div>
+</section>
+</div>
+
+<div id="modal" class="modal hide"><div class="receipt">
+  <div class="mut">TDS BALL KNOWLEDGE</div><h2>Purchase Receipt</h2>
+  <div class="rl"><span>Item</span><b id="rItem"></b></div>
+  <div class="rl"><span>Discord</span><b id="rUser"></b></div>
+  <div class="rl"><span>Cost</span><b id="rCost"></b></div>
+  <div class="rl"><span>Date &amp; time</span><b id="rTime"></b></div>
+  <div class="rl"><span>Receipt code</span><b id="rCode"></b></div>
+  <p class="mut">Screenshot this and send it to staff to claim your reward.</p>
+  <div class="row"><button id="rCopy">Copy text</button><button class="pri" id="rClose">Close</button></div>
+</div></div>
+
+<script>
+const DAILY=3, TIME=15, HINT_AT=5, DAY=86400000; // 8:00 AM PHT = 00:00 UTC
+const Q=[
+["Which enemy is the only one that spawns Skeletons?","Necromancer",[]],
+["Which enemy spawns the Breaker?","Breaker2",["breaker 2","breaker two"]],
+["Which enemy spawns Slimes?","Failed Experiment or Patient Zero",["failed experiment","patient zero"],"Two Intermediate enemies do this. One starts with F, the other with P."],
+["Which Molten enemy spawns Molten Demons?","Molten Necromancer",[]],
+["Which Frost enemy spawns Frost Undead?","Frost Necromancer",[]],
+["Which Frost enemy spawns Ice Beacons?","Frost Spirit",[]],
+["Which Halloween enemy spawns Demons?","Reaper",[]],
+["Which enemy spawns Sins?","Demon",[]],
+["Which Fallen enemy spawns Fallen Skeletons?","Fallen Necromancer",[]],
+["Which Ducky event enemy spawns Eggrolls?","Mother Ducky",[]],
+["Which Ducky event enemy spawns Aged Eggrolls?","Grandmother Ducky",[]],
+["Which Final Act enemy spawns Mini Hands?","Narrator",[]],
+["Which Final Act enemy spawns Actors?","Producer",[]],
+["Which Mutated map enemy spawns Splits?","Splitter",[]],
+["Which enemy spawns Goo?","Super Slime",[]],
+["Which Null enemy spawns Null Sentries?","Null Engineer",[]],
+["Which Null enemy spawns Gravestones?","Null Necromancer",[]],
+["Which Null enemy spawns Null Goons?","Null Crook Boss",[]],
+["Which Hex enemy spawns Upper Bodies?","Hex Corpse",[]],
+["Which enemy spawns Stunt Man Doubles?","Stunt Man",[]],
+["Who is the final boss of Hardcore mode?","Void Reaver",[]],
+["Who is the final boss of Casual mode?","Grave Digger",[]],
+["Who is the final boss of Molten mode?","Molten Warlord",[]],
+["Who is the final boss of Intermediate mode?","Patient Zero",[]],
+["Who is the final boss of Easy mode?","Brute",[]],
+["On which wave does the Fallen King appear in Fallen mode?","40",["wave 40"]],
+["Which Void Reaver ability turns towers into Souls?","Void Slam",[]],
+["Which enemy appears on wave 7 of Hardcore?","Hefty",[]],
+["Which enemy appears on wave 12 of Hardcore?","Balloon",[]],
+["Which boss appears on wave 16 of Hardcore?","Lead Boss",[]],
+["Which enemy appears on wave 41 of Hardcore?","Slow King",[]],
+["Which Hardcore wave 45 enemy has Health in its name?","Health Cultist",["cultist"]],
+["Which enemy appears on wave 30 of Molten mode?","Molten Executioner",[]],
+["Which enemy appears on wave 39 of Fallen mode?","Fallen Guardian",[]],
+["Which enemy appears on wave 22 of Fallen mode?","Fallen Seraph",[]],
+["Which enemy appears on wave 30 of Frost mode?","Yeti",[]],
+["Which enemy appears on wave 7 of Intermediate mode?","Ghoul",[]],
+["Which status effect boosts an enemy Defense by 100%?","Blessed",[]],
+["What type of immunity stops an enemy from being damaged at all?","Full Immunity",["full"]],
+["Which Lapland Turned Red enemy could temporarily gain God immunity?","Krampus",[]],
+["Which event gave out the Elf Camp?","Violent Night",["violent night event"]],
+["Which event gave out the Sledger?","Frost Invasion",["frost invasion event","frost invasion 2021"]],
+["Which 2020 event rewarded the Toxic Gunner?","Halloween 2020",["halloween","halloween event"]],
+["Which bee-themed tower was a Hard mode reward in the Spring 2020 Event?","Swarmer",[]],
+["Which tower came from the Gift of Sharpness in the 2019 Christmas Event?","Archer",[]],
+["Which ice rifle tower came from the 2019 Christmas Event?","Frost Blaster",[]],
+["What was the Slasher formerly called?","Shredder",[]],
+["The Archer is based on an exclusive tower from which Roblox game?","Tower Battles",[]],
+["Which event was the twelfth event added to TDS?","Lunar Overture",["lunar overture event"]],
+["Which event was the first to give out accessories?","Spring 2020",["spring","spring 2020 event"]],
+["Which event was the first to give out two event towers?","Christmas 2019",["christmas","christmas 2019 event"]],
+["Which battle pass came with the 2024 Halloween update about Lord EXO?","Hexscape",["hexscape battlepass","hexscape battle pass"]],
+["Give an example of a freeze type tower.","Freezer, Frost Blaster, Sledger or Cryomancer",["freezer","frost blaster","sledger","cryomancer"],"Hint: one is literally named after it, and the others are ice themed."],
+["Give an example of a tower that burns enemies.","Pyromancer or Elementalist",["pyromancer","elementalist"],"Hint: one is a Pyro-something, the other masters the elements."]
+];
+const SHOP=[
+{id:"perm",name:"Permanent Custom Role",cost:3500,desc:"Your own role with a custom name and color. One-time purchase.",once:true},
+{id:"temp",name:"Temporary Role",cost:1200,desc:"Custom role for 7 days."},
+{id:"xp",name:"Arcane XP Boost",cost:800,desc:"2× Arcane XP for 24 hours."},
+{id:"shout",name:"Announcement Shout-out",cost:1800,desc:"A shout-out in the announcements channel."}
+];
+let S={pts:0,owned:{},log:[],user:"",day:0,used:0,seen:[],cur:null};
+try{const r=localStorage.getItem("tdsquiz");if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem("tdsquiz",JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const squash=s=>s.toLowerCase().replace(/[^a-z0-9]/g,"").replace(/^the/,"");
+let cur=null,correct=0,earned=0,deadline=0,timer=null,locked=false;
+const dayKey=()=>Math.floor(Date.now()/DAY);
+function left(){if(S.day!==dayKey()){S.day=dayKey();S.used=0;save()}return Math.max(0,DAILY-S.used)}
+function resetText(){const ms=(dayKey()+1)*DAY-Date.now();return Math.floor(ms/36e5)+"h "+Math.floor(ms%36e5/6e4)+"m"}
+function show(el){["home","game","end"].forEach(x=>$(x).classList.toggle("hide",x!==el))}
+function tab(t){
+  $("play").classList.toggle("hide",t!=="play");$("shop").classList.toggle("hide",t!=="shop");
+  $("tPlay").classList.toggle("on",t==="play");$("tShop").classList.toggle("on",t==="shop");
+  if(t==="play"&&$("game").classList.contains("hide")){show("home");renderHome()}
+  if(t==="shop")renderShop();
+}
+function updPts(){$("pts").textContent=S.pts.toLocaleString()+" pts"}
+function renderHome(){
+  const l=left();
+  $("quota").textContent=l+" of "+DAILY+" questions left today";
+  $("reset").textContent="Resets at 8:00 AM PHT (in "+resetText()+")";
+  $("start").disabled=l===0;
+  $("start").textContent=l===0?"Come back after the reset":"Start ("+l+" left)";
+}
+function pick(){
+  S.seen=(S.seen||[]).filter(k=>Q[k]);
+  let pool=Q.map((_,k)=>k).filter(k=>!S.seen.includes(k));
+  if(!pool.length){S.seen=[];pool=Q.map((_,k)=>k)}
+  const k=pool[Math.floor(Math.random()*pool.length)];
+  S.seen.push(k);return k;
+}
+function startDay(){if(left()===0)return;correct=0;earned=0;show("game");nextQ()}
+function nextQ(){
+  if(left()===0){endRound();return}
+  cur=Q[pick()];S.used++;save();
+  locked=false;
+  $("num").textContent="Question "+S.used+" of "+DAILY;
+  $("qtext").textContent=cur[0];
+  $("hint").textContent="";$("fb").textContent="";$("fb").className="fb";
+  $("ans").value="";$("ans").disabled=false;$("submit").textContent="Submit";
+  $("ans").focus();
+  deadline=Date.now()+TIME*1000;
+  clearInterval(timer);timer=setInterval(tick,100);tick();
+}
+function tick(){
+  const t=Math.max(0,(deadline-Date.now())/1000);
+  $("time").textContent=Math.ceil(t)+"s";
+  $("fill").style.width=(t/TIME*100)+"%";
+  if(t<=HINT_AT&&!$("hint").textContent&&!locked){
+    const a=cur[1];
+    $("hint").textContent=cur[3]||"Hint: "+a.split("").map((c,k)=>c===" "?"  ":(k===0?c:"_")).join(" ");
+  }
+  if(t<=0&&!locked)finish(false,0);
+}
+function submit(){
+  if(locked){nextQ();return}
+  const v=squash($("ans").value);
+  if(!v)return;
+  if([cur[1],...cur[2]].some(x=>squash(x)===v)){
+    const t=Math.max(0,(deadline-Date.now())/1000);
+    finish(true,25+Math.round(t/TIME*25));
+  }else{$("fb").textContent="Not quite, try again!";$("fb").className="fb bad";$("ans").select()}
+}
+function finish(ok,p){
+  locked=true;clearInterval(timer);$("ans").disabled=true;
+  if(ok){correct++;earned+=p;S.pts+=p;updPts();$("fb").textContent="Correct! +"+p+" pts";$("fb").className="fb ok"}
+  else{$("fb").textContent="Time’s up! Answer: "+cur[1];$("fb").className="fb bad"}
+  save();
+  $("submit").textContent=left()===0?"See results":"Next question";
+}
+function endRound(){
+  show("end");
+  $("sum").textContent=correct+" correct this session · +"+earned+" pts";
+  $("endreset").textContent="New questions unlock at 8:00 AM PHT (in "+resetText()+"). Spend your points in the Shop!";
+}
+
+function renderShop(){
+  $("user").value=S.user||"";
+  const box=$("items");box.innerHTML="";
+  SHOP.forEach(it=>{
+    const d=document.createElement("div");d.className="item";
+    const l=document.createElement("div");
+    const t=document.createElement("b");t.textContent=it.name;
+    const p=document.createElement("div");p.className="mut";p.textContent=it.desc;
+    l.append(t,p);
+    const b=document.createElement("button");b.className="pri";
+    const owned=it.once&&S.owned[it.id];
+    b.textContent=owned?"Owned":it.cost.toLocaleString()+" pts";
+    b.disabled=owned||S.pts<it.cost;
+    b.onclick=()=>buy(it);
+    d.append(l,b);box.append(d);
+  });
+  renderLog();
+}
+function buy(it){
+  const u=$("user").value.trim();
+  if(!u){alert("Enter your Discord username first.");return}
+  if(S.pts<it.cost||(it.once&&S.owned[it.id]))return;
+  S.user=u;S.pts-=it.cost;if(it.once)S.owned[it.id]=true;
+  const code="TDS-"+Date.now().toString(36).toUpperCase()+"-"+Math.random().toString(36).slice(2,6).toUpperCase();
+  const r={code,name:it.name,user:u,cost:it.cost,time:new Date().toLocaleString(undefined,{dateStyle:"medium",timeStyle:"medium"}),ts:Date.now()};
+  S.log.unshift(r);
+  save();updPts();renderShop();showReceipt(r);
+}
+function showReceipt(r){
+  $("rItem").textContent=r.name;$("rUser").textContent=r.user;
+  $("rCost").textContent=(r.cost?r.cost.toLocaleString()+" pts":"-");
+  $("rTime").textContent=r.time||r.date;$("rCode").textContent=r.code;
+  $("rCopy").textContent="Copy text";
+  $("rCopy").onclick=async()=>{
+    const txt="Purchase: "+r.name+" | Discord: "+r.user+" | "+(r.time||r.date)+" | Code: "+r.code;
+    try{await navigator.clipboard.writeText(txt);$("rCopy").textContent="Copied!"}catch(e){prompt("Copy this:",txt)}
+  };
+  $("modal").classList.remove("hide");
+}
+function renderLog(){
+  const box=$("log");box.innerHTML="";
+  if(!S.log.length){box.innerHTML='<div class="mut">Nothing yet.</div>';return}
+  S.log.forEach(r=>{
+    const d=document.createElement("div");d.className="item";
+    const t=document.createElement("div");
+    t.innerHTML="<b></b><div class='mut'></div>";
+    t.firstChild.textContent=r.name;t.lastChild.textContent=r.code+" · "+(r.time||r.date);
+    const b=document.createElement("button");b.textContent="View receipt";b.onclick=()=>showReceipt(r);
+    d.append(t,b);box.append(d);
+  });
+}
+
+$("tPlay").onclick=()=>tab("play");$("tShop").onclick=()=>tab("shop");
+$("start").onclick=startDay;
+$("toShop").onclick=()=>tab("shop");
+$("submit").onclick=submit;
+$("ans").addEventListener("keydown",e=>{if(e.key==="Enter")submit()});
+$("user").addEventListener("input",e=>{S.user=e.target.value;save()});
+$("rClose").onclick=()=>$("modal").classList.add("hide");
+S.cur=null;S.round=null;
+updPts();renderHome();
+setInterval(()=>{if(!$("home").classList.contains("hide")&&!$("play").classList.contains("hide"))renderHome()},30000);
+</script>
+</body>
+</html>
